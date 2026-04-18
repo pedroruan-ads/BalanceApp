@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BalanceApp</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f0f0;
+      display: flex;
+      justify-content: center;
+      padding: 30px 15px;
+    }
+
+    .container {
+      background-color: white;
+      border-radius: 10px;
+      padding: 30px;
+      width: 100%;
+      max-width: 450px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c7a2c;
+      margin-bottom: 5px;
+    }
+
+    h2 {
+      color: #333;
+      margin-bottom: 15px;
+    }
+
+    p.subtitulo {
+      text-align: center;
+      color: #777;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+      color: #444;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background-color: #2c7a2c;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    button:hover {
+      background-color: #235e23;
+    }
+
+    .btn-voltar {
+      background-color: #aaa;
+    }
+
+    .btn-voltar:hover {
+      background-color: #888;
+    }
+
+    .resultado {
+      background-color: #eafaea;
+      border: 1px solid #a3d9a3;
+      border-radius: 6px;
+      padding: 15px;
+      margin-top: 15px;
+      color: #1a5e1a;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .erro {
+      background-color: #fdecea;
+      border: 1px solid #f5a5a5;
+      border-radius: 6px;
+      padding: 12px;
+      margin-top: 10px;
+      color: #b00;
+      font-size: 14px;
+    }
+
+    .tela {
+      display: none;
+    }
+
+    .tela.ativa {
+      display: block;
+    }
+
+    .menu-botao {
+      background-color: white;
+      color: #2c7a2c;
+      border: 2px solid #2c7a2c;
+      margin-bottom: 12px;
+      font-weight: bold;
+    }
+
+    .menu-botao:hover {
+      background-color: #eafaea;
+    }
+
+    .exercicio {
+      padding: 8px 0;
+      border-bottom: 1px solid #ddd;
+      font-size: 14px;
+    }
+
+    .exercicio:last-child {
+      border-bottom: none;
+    }
+
+    .saudacao {
+      text-align: center;
+      color: #555;
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- TELA DE LOGIN -->
+  <div id="tela-login" class="tela ativa">
+    <h1>BalanceApp</h1>
+    <p class="subtitulo">Seu app de saúde e treinos</p>
+
+    <label>Usuário (CPF ou nome):</label>
+    <input type="text" id="input-nome" placeholder="Ex: Pedro">
+
+    <label>Senha (data de nascimento):</label>
+    <input type="password" id="input-senha" placeholder="Ex: 01/01/2000">
+
+    <button onclick="fazerLogin()">Entrar</button>
+
+    <div id="erro-login" class="erro" style="display: none;">
+      Preencha todos os campos para entrar.
+    </div>
+  </div>
+
+  <!-- TELA DE MENU -->
+  <div id="tela-menu" class="tela">
+    <h1>BalanceApp</h1>
+    <p id="texto-saudacao" class="saudacao"></p>
+
+    <button class="menu-botao" onclick="mostrarTela('tela-imc')">⚖️ Calcular IMC</button>
+    <button class="menu-botao" onclick="mostrarTela('tela-treino')">🏋️ Treino de Hoje</button>
+    <button class="menu-botao" onclick="mostrarTela('tela-calorias')">🔥 Calorias Diárias</button>
+  </div>
+
+  <!-- TELA DE IMC -->
+  <div id="tela-imc" class="tela">
+    <h2>⚖️ Calcular IMC</h2>
+
+    <label>Peso (kg):</label>
+    <input type="number" id="imc-peso" placeholder="Ex: 75">
+
+    <label>Altura (m):</label>
+    <input type="number" id="imc-altura" placeholder="Ex: 1.75" step="0.01">
+
+    <button onclick="calcularIMC()">Calcular</button>
+    <button class="btn-voltar" onclick="mostrarTela('tela-menu')">← Voltar</button>
+
+    <div id="resultado-imc" class="resultado" style="display: none;"></div>
+    <div id="erro-imc" class="erro" style="display: none;">Use valores numéricos válidos. Use ponto (.) para altura. Ex: 1.75</div>
+  </div>
+
+  <!-- TELA DE TREINO -->
+  <div id="tela-treino" class="tela">
+    <h2>🏋️ Escolha o Treino</h2>
+
+    <label>Grupo muscular:</label>
+    <select id="select-treino">
+      <option value="">-- Selecione --</option>
+      <option value="1">Peito e Tríceps</option>
+      <option value="2">Costas e Bíceps</option>
+      <option value="3">Pernas</option>
+      <option value="4">Ombros</option>
+      <option value="5">Glúteos</option>
+    </select>
+
+    <button onclick="verTreino()">Ver Ficha</button>
+    <button class="btn-voltar" onclick="mostrarTela('tela-menu')">← Voltar</button>
+
+    <div id="resultado-treino" class="resultado" style="display: none;"></div>
+    <div id="erro-treino" class="erro" style="display: none;">Selecione um treino antes de continuar.</div>
+  </div>
+
+  <!-- TELA DE CALORIAS -->
+  <div id="tela-calorias" class="tela">
+    <h2>🔥 Calorias Diárias</h2>
+
+    <label>Peso (kg):</label>
+    <input type="number" id="cal-peso" placeholder="Ex: 75">
+
+    <label>Altura (cm):</label>
+    <input type="number" id="cal-altura" placeholder="Ex: 175">
+
+    <label>Idade:</label>
+    <input type="number" id="cal-idade" placeholder="Ex: 20">
+
+    <label>Sexo:</label>
+    <select id="cal-sexo">
+      <option value="M">Masculino</option>
+      <option value="F">Feminino</option>
+    </select>
+
+    <button onclick="calcularCalorias()">Calcular</button>
+    <button class="btn-voltar" onclick="mostrarTela('tela-menu')">← Voltar</button>
+
+    <div id="resultado-calorias" class="resultado" style="display: none;"></div>
+    <div id="erro-calorias" class="erro" style="display: none;">Preencha todos os campos corretamente.</div>
+  </div>
+
+</div>
+
+<script>
+  // Guarda o nome do usuário logado
+  var nomeUsuario = "";
+
+  // Mostra uma tela e esconde todas as outras
+  function mostrarTela(idTela) {
+    var telas = document.querySelectorAll(".tela");
+    for (var i = 0; i < telas.length; i++) {
+      telas[i].classList.remove("ativa");
+    }
+    document.getElementById(idTela).classList.add("ativa");
+  }
+
+  // LOGIN
+  function fazerLogin() {
+    var nome = document.getElementById("input-nome").value;
+    var senha = document.getElementById("input-senha").value;
+
+    if (nome == "" || senha == "") {
+      document.getElementById("erro-login").style.display = "block";
+      return;
+    }
+
+    document.getElementById("erro-login").style.display = "none";
+    nomeUsuario = nome;
+    document.getElementById("texto-saudacao").textContent = "Olá, " + nome + "! O que vamos fazer hoje?";
+    mostrarTela("tela-menu");
+  }
+
+  // CALCULAR IMC
+  function calcularIMC() {
+    var peso = parseFloat(document.getElementById("imc-peso").value);
+    var altura = parseFloat(document.getElementById("imc-altura").value);
+
+    document.getElementById("resultado-imc").style.display = "none";
+    document.getElementById("erro-imc").style.display = "none";
+
+    if (isNaN(peso) || isNaN(altura) || altura <= 0) {
+      document.getElementById("erro-imc").style.display = "block";
+      return;
+    }
+
+    var imc = peso / (altura * altura);
+    var status = "";
+
+    if (imc < 18.5) {
+      status = "Abaixo do peso.";
+    } else if (imc <= 24.9) {
+      status = "Peso normal. ✓";
+    } else if (imc <= 29.9) {
+      status = "Sobrepeso.";
+    } else {
+      status = "Obesidade.";
+    }
+
+    var resultado = document.getElementById("resultado-imc");
+    resultado.innerHTML = "Seu IMC é: <strong>" + imc.toFixed(2) + " kg/m²</strong><br>Status: " + status;
+    resultado.style.display = "block";
+  }
+
+  // VER TREINO
+  function verTreino() {
+    var opcao = document.getElementById("select-treino").value;
+
+    document.getElementById("resultado-treino").style.display = "none";
+    document.getElementById("erro-treino").style.display = "none";
+
+    if (opcao == "") {
+      document.getElementById("erro-treino").style.display = "block";
+      return;
+    }
+
+    var fichas = {
+      "1": { nome: "Peito e Tríceps", exercicios: ["Supino Reto: 4 x 8-10", "Supino Inclinado: 3 x 8-10", "Crossover (Polia): 3 x 10", "Tríceps Testa: 3 x 10", "Tríceps Pulley (Corda): 4 x 10", "Mergulho no Banco: 3 x Máximo"] },
+      "2": { nome: "Costas e Bíceps", exercicios: ["Puxada Alta: 4 x 10", "Pulldown: 3 x 12", "Remada Unilateral: 3 x 10", "Rosca Martelo: 3 x 10", "Rosca Scott: 4 x 10", "Rosca Inclinada: 3 x 12"] },
+      "3": { nome: "Pernas",          exercicios: ["Agachamento Livre: 4 x 10", "Leg Press 45: 3 x 12", "Stiff: 3 x 10", "Cadeira Extensora: 3 x 12", "Cadeira Flexora: 4 x 10"] },
+      "4": { nome: "Ombros",          exercicios: ["Desenvolvimento Halteres: 4 x 10", "Elevação Lateral: 4 x 12", "Elevação Frontal: 3 x 10", "Crucifixo Inverso (Voador): 3 x 12"] },
+      "5": { nome: "Glúteos",         exercicios: ["Elevação Pélvica: 4 x 10", "Agachamento Búlgaro: 3 x 10", "Stiff: 3 x 12", "Agachamento Sumô: 3 x 12"] }
+    };
+
+    var ficha = fichas[opcao];
+    var html = "<strong>" + ficha.nome + "</strong><br><br>";
+
+    for (var i = 0; i < ficha.exercicios.length; i++) {
+      html += "<div class='exercicio'>" + (i + 1) + ". " + ficha.exercicios[i] + "</div>";
+    }
+
+    var resultado = document.getElementById("resultado-treino");
+    resultado.innerHTML = html;
+    resultado.style.display = "block";
+  }
+
+  // CALCULAR CALORIAS
+  function calcularCalorias() {
+    var peso   = parseFloat(document.getElementById("cal-peso").value);
+    var altura = parseFloat(document.getElementById("cal-altura").value);
+    var idade  = parseInt(document.getElementById("cal-idade").value);
+    var sexo   = document.getElementById("cal-sexo").value;
+
+    document.getElementById("resultado-calorias").style.display = "none";
+    document.getElementById("erro-calorias").style.display = "none";
+
+    if (isNaN(peso) || isNaN(altura) || isNaN(idade)) {
+      document.getElementById("erro-calorias").style.display = "block";
+      return;
+    }
+
+    var calorias = 0;
+
+    if (sexo == "M") {
+      calorias = 10 * peso + 6.25 * altura - 5 * idade + 5;
+    } else {
+      calorias = 10 * peso + 6.25 * altura - 5 * idade - 161;
+    }
+
+    var resultado = document.getElementById("resultado-calorias");
+    resultado.innerHTML = "Sua Taxa Metabólica Basal é: <strong>" + Math.round(calorias) + " kcal/dia</strong><br><br>Este é o valor que seu corpo gasta em repouso total.";
+    resultado.style.display = "block";
+  }
+</script>
+
+</body>
+</html>
